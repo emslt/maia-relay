@@ -10,5 +10,6 @@ function apply(state,tx){
  if(Object.keys(next).length>100)return {ok:false,reason:'Limite de 100 tâches'};return {ok:true,state:next};
 }
 const inverse=tx=>tx.changes.map(c=>({id:c.id,before:c.after,after:c.before}));
-root.MaiaSync={apply,inverse};if(typeof module!=='undefined')module.exports=root.MaiaSync;
+function validateSnapshot(s){return !!s&&Number.isSafeInteger(s.rev)&&s.rev>=0&&s.tasks&&typeof s.tasks==='object'&&!Array.isArray(s.tasks)&&Object.keys(s.tasks).length<=100&&Object.entries(s.tasks).every(([id,t])=>/^[-a-f0-9]{36}$/.test(id)&&t&&typeof t.title==='string'&&t.title.trim()&&t.title.length<=200&&typeof t.done==='boolean')}
+root.MaiaSync={apply,inverse,validateSnapshot};if(typeof module!=='undefined')module.exports=root.MaiaSync;
 })(globalThis);
